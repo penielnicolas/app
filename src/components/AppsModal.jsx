@@ -1,83 +1,81 @@
-import { ExternalLink, X } from "lucide-react";
-import { useEffect } from "react";
-import '../styles/components/AppsModal.scss';
+import { Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import "../styles/components/AppsModal.scss";
 
-export default function AppsModal({ apps, isOpen, onClose }) {
-    // Fermer avec la touche Escape
-    useEffect(() => {
-        const handleEscape = (e) => {
-            if (e.key === 'Escape') onClose();
-        };
+export default function AppsModal({ apps = [], isOpen, onClose, anchorRef }) {
+    const [searchTerm, setSearchTerm] = useState("");
+    const modalRef = useRef(null);
+    const inputRef = useRef(null);
 
-        if (isOpen) {
-            document.addEventListener('keydown', handleEscape);
-            document.body.style.overflow = 'hidden';
-        }
+    const filteredApps = useMemo(() => {
+        if (!searchTerm) return apps;
 
-        return () => {
-            document.removeEventListener('keydown', handleEscape);
-            document.body.style.overflow = 'unset';
-        };
-    }, [isOpen, onClose]);
+        const term = searchTerm.toLowerCase();
 
-    // Empêcher la fermeture en cliquant sur le contenu
-    const handleContentClick = (e) => {
-        e.stopPropagation();
-    };
+        return apps.filter(app =>
+            app.name.toLowerCase().includes(term) ||
+            app.keywords?.some(k => k.toLowerCase().includes(term))
+        );
+    }, [apps, searchTerm]);
 
     if (!isOpen) return null;
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-content" onClick={handleContentClick}>
+        <div className="app-modal-overlay" onClick={onClose} role="dialog">
+            <div
+                className="modal-content" ref={modalRef}
+                onClick={(e) => e.stopPropagation()}
+            >
                 {/* Header */}
                 <div className="modal-header">
-                    <div className="modal-title">
-                        <h2>Nos Applications</h2>
-                        <p>Accédez à tous les services AdsCity</p>
+                    <div className="search-box">
+                        <Search size={16} className="search-icon" />
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            placeholder="Rechercher un service"
+                            className="search-input"
+                            maxLength={100}
+                        />
                     </div>
-                    <button className="close-button" onClick={onClose}>
-                        <X size={24} />
-                    </button>
                 </div>
 
                 {/* Body */}
                 <div className="modal-body">
-                    <div className="apps-grid">
-                        {apps.map((app, index) => (
-                            <a
-                                key={app.name}
-                                href={app.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="app-card"
-                                style={{ animationDelay: `${index * 0.1}s` }}
-                            >
-                                <div className="app-icon">
-                                    <span className="icon-emoji">{app.icon}</span>
-                                    <div className="app-badge">
-                                        <ExternalLink size={14} />
+                    {filteredApps.length ? (
+                        <div className="apps-grid">
+                            {filteredApps.map((app, index) => (
+                                <a
+                                    key={app.name}
+                                    href={app.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="app-card"
+                                    style={{ animationDelay: `${index * 0.05}s` }}
+                                >
+                                    <div className="app-icon">
+                                        <img src={app.icon} alt={app.name} />
                                     </div>
-                                </div>
-                                <div className="app-info">
-                                    <h3 className="app-name">{app.name}</h3>
-                                    <p className="app-description">{app.description}</p>
-                                </div>
-                                <div className="app-arrow">
-                                    <ExternalLink size={16} />
-                                </div>
-                            </a>
-                        ))}
-                    </div>
+                                    <div className="app-info">
+                                        <h3>{app.name}</h3>
+                                    </div>
+                                </a>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="no-results">
+                            Aucune application trouvée pour “{searchTerm}”
+                        </p>
+                    )}
                 </div>
 
                 {/* Footer */}
                 <div className="modal-footer">
-                    <p className="help-text">
-                        💡 Ces applications s'ouvrent dans de nouveaux onglets
-                    </p>
+                    <span>💡 Ouverture dans un nouvel onglet</span>
                 </div>
             </div>
         </div>
     );
-};
+}

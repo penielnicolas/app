@@ -8,7 +8,7 @@ import {
     Bounce,
     Windmill
 } from "react-activity";
-import '../../styles/components/ui/ActivityIndicator.scss';
+// import '../../styles/components/ui/ActivityIndicator.scss';
 import "react-activity/dist/library.css";
 
 const activityTypes = {

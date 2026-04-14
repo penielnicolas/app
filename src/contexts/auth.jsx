@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Loading from "../components/ui/Loading";
-import { whoami } from "../services/auth";
+import authService from "../services/auth.service";
 
 // Création du contexte d'authentification
 export const AuthContext = createContext();
@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }) => {
     // Récupération de l'utilisateur (une seule fois au montage)
     const fetchUser = useCallback(async () => {
         try {
-            const res = await whoami(); // doit inclure credentials
+            const res = await authService.whoami(); // doit inclure credentials
             if (!res.success) throw new Error("Non authentifié");
             const user = res.user;
             setCurrentUser(user);

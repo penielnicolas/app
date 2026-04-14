@@ -34,11 +34,18 @@
         padding: 2rem;
     }
 
-    .logo {
-        font-size: 4rem;
-        font-weight: 800;
-        color: #ff7a00;
-        margin-bottom: 0.5rem;
+    &__hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    &__logo {
+        img {
+            width: 150px;
+            height: auto;
+            margin-bottom: 1rem;
+        }
     }
 
     &__tagline {

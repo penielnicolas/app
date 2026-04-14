@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import { trackPageView } from "../services/users";
+import userService from "../services/users.service";
 import { useLocation } from "react-router-dom";
 
-export const useActivityTracker = (userId) => {
+export const  useActivityTracker = (userId) => {
     const location = useLocation();
     const lastTracked = useRef('');
 
@@ -21,7 +21,7 @@ export const useActivityTracker = (userId) => {
                 userAgent: navigator.userAgent
             };
 
-            trackPageView(pageData, technicalData);
+            userService.trackPageView(pageData, technicalData);
             lastTracked.current = location.pathname;
         }, 100);
         

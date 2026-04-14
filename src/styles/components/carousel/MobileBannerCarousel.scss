@@ -1,0 +1,92 @@
+@import '../../variables';
+@import '../../mixins';
+@import '../../fonts';
+
+
+.mobile-banner-carousel {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background: $gray-100;
+    margin-bottom: 1rem;
+
+    .carousel-container {
+        // aspect-ratio: 16 / 9; // ratio commun pour les bannières mobiles
+
+        .carousel-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease;
+        }
+    }
+
+    .carousel-control {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.5);
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: white;
+        transition: background 0.2s;
+        z-index: 2;
+
+        &:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        &.prev {
+            left: 10px;
+        }
+
+        &.next {
+            right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            width: 28px;
+            height: 28px;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+    }
+
+    .carousel-indicators {
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        z-index: 2;
+
+        .indicator-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: all 0.2s;
+
+            &.active {
+                background: white;
+                width: 20px;
+                border-radius: 4px;
+            }
+        }
+    }
+}

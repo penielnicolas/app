@@ -1,21 +1,20 @@
 import { Outlet } from "react-router-dom";
 import Header from "../common/Header";
 import { useAuth } from "../contexts/auth";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { apps } from "../config";
-import Footer from "../common/Footer";
 import AppsModal from "../components/AppsModal";
 
 
 const AppLayout = () => {
     const { currentUser } = useAuth();
     const [isAppsModalOpen, setIsAppsModalOpen] = useState(false);
-
-    console.log("Current User :", currentUser)
+    const anchorRef = useRef(null);
 
     return (
         <div>
             <Header
+                anchorRef={anchorRef}
                 currentUser={currentUser}
                 openAppsMenu={() => setIsAppsModalOpen(true)}
             />
@@ -24,11 +23,10 @@ const AppLayout = () => {
 
             <AppsModal
                 apps={apps}
+                anchorRef={anchorRef}
                 isOpen={isAppsModalOpen}
                 onClose={() => setIsAppsModalOpen(false)}
             />
-
-            <Footer />
         </div>
     )
 };

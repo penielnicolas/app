@@ -1,182 +1,134 @@
-import { useEffect, useRef, useState } from 'react';
-import { Clock, Search, X } from 'lucide-react';
-import { 
-    clearSearchHistory, 
-    getUserSearchHistory, 
-    removeSearchHistoryItem, 
-    saveUserSearchHistory 
-} from '../services/users';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { Clock, X } from 'lucide-react';
+import searchService from '../services/search.service';
+import { useNavigate } from 'react-router-dom';
+import { validateSearchInput } from '../utils/searchSecurity';
 import '../styles/components/SearchBar.scss';
 
-export default function SearchBar({ currentUser, query, setQuery }) {
+const CDN_URL = process.env.REACT_APP_CDN_URL;
+
+// Composant principal
+export default function SearchBar({ currentUser, onSearch }) {
+    const [query, setQuery] = useState('');
+    const [history, setHistory] = useState([]);
     const [showHistory, setShowHistory] = useState(false);
-    const [searchHistory, setSearchHistory] = useState([]);
+    const [error, setError] = useState('');
+    const navigate = useNavigate();
+    const wrapperRef = useRef(null);
 
-    const searchRef = useRef(null);
-
-    // Charger l'historique au montage
+    // Charger l’historique
     useEffect(() => {
-        // Si User est authentifié
         if (currentUser) {
-            // Charger son historique de recherches
-            loadSearchHistory();
+            searchService.getSearchHistory().then(res => {
+                if (res.success) setHistory(res.data.slice(0, 10));
+            }).catch(console.error);
         }
     }, [currentUser]);
 
-    // Fermer l'historique en cliquant dehors
+    const handleSearch = useCallback(async (e) => {
+        e?.preventDefault();
+        const validation = validateSearchInput(query);
+        if (!validation.isValid) {
+            setError(validation.error);
+            return;
+        }
+        setError('');
+        if (currentUser) {
+            await searchService.saveSearchHistory(query);
+            setHistory(prev => [query, ...prev.filter(h => h !== query)].slice(0, 10));
+        }
+        if (onSearch) onSearch(query);
+        else navigate(`/search?q=${encodeURIComponent(query)}`);
+        setShowHistory(false);
+    }, [query, currentUser, onSearch, navigate]);
+
+    const handleChange = (e) => {
+        const val = e.target.value;
+        const validation = validateSearchInput(val);
+        if (!validation.isValid && val.length > 1) {
+            setError(validation.error);
+        } else {
+            setError('');
+        }
+        setQuery(val);
+    };
+
+    const removeItem = async (item) => {
+        if (currentUser) {
+            await searchService.removeSearchHistoryItem(item);
+            setHistory(prev => prev.filter(h => h !== item));
+        }
+    };
+
+    const clearAll = async () => {
+        if (currentUser) {
+            await searchService.clearSearchHistory();
+            setHistory([]);
+        }
+    };
+
+    // Fermeture au clic externe
     useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (searchRef.current && !searchRef.current.contains(event.target)) {
+        const handleClickOutside = (e) => {
+            if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
                 setShowHistory(false);
             }
         };
-
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    const loadSearchHistory = async () => {
-        try {
-            const resp = await getUserSearchHistory();
-            if (resp.success) {
-                setSearchHistory(resp.data);
-            }
-        } catch (error) {
-            console.error('Erreur chargement historique:', error);
-        }
-    };
-
-    // Sauvegarde de l'historisque seulement lorsque User est authentifié
-    const saveSearchToHistory = async (searchQuery) => {
-        if (!currentUser || !searchQuery.trim()) return;
-
-        try {
-            await saveUserSearchHistory(searchQuery);
-
-            // Mettre à jour l'historique local
-            const newHistory = [searchQuery, ...searchHistory.filter(item => item !== searchQuery)].slice(0, 10);
-            setSearchHistory(newHistory);
-        } catch (error) {
-            console.error('Erreur sauvegarde historique:', error);
-        }
-    };
-
-    const handleSearch = (e) => {
-        e.preventDefault();
-        if (query.trim()) {
-            saveSearchToHistory(query);
-            // Redirection vers la page de résultats
-            window.location.href = `/search?q=${encodeURIComponent(query)}`;
-        }
-    };
-
-    const handleHistoryClick = (historyItem) => {
-        setQuery(historyItem);
-        setShowHistory(false);
-        saveSearchToHistory(historyItem);
-        window.location.href = `/search?q=${encodeURIComponent(historyItem)}`;
-    };
-
-    const handleClearHistory = async () => {
-        if (!currentUser) return;
-
-        try {
-            await clearSearchHistory();
-            setSearchHistory([]);
-            setShowHistory(false);
-        } catch (error) {
-            console.error('Erreur suppression historique:', error);
-        }
-    };
-
-    const handleRemoveHistoryItem = async (itemToRemove) => {
-        if (!currentUser) return;
-
-        try {
-            const response = await removeSearchHistoryItem(itemToRemove);
-
-            if (response.success) {
-                setSearchHistory(prev => prev.filter(item => item !== itemToRemove));
-                // Si l'historique devient vide, fermer le dropdown
-                if (searchHistory.length === 1) {
-                    setShowHistory(false);
-                }
-            } else {
-                console.error('Erreur du serveur:', response.message);
-            }
-        } catch (error) {
-            console.error('Erreur réseau:', error);
-            // Vous pourriez afficher une notification à l'utilisateur ici
-        }
-    };
-
     return (
-        <div className="searchbar" ref={searchRef}>
-            <form onSubmit={handleSearch} className="searchbar__container">
-                <div className="form-group">
-                    <div className="input-wrapper">
-                        <Search className="search-icon" size={20} />
-                        <input
-                            type="text"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            onFocus={() => setShowHistory(true)}
-                            placeholder="Rechercher un service AdsCity..."
-                            className="input"
-                        />
-                        {query && (
-                            <button
-                                type="button"
-                                className="clear-button"
-                                onClick={() => setQuery('')}
-                            >
-                                <X size={16} />
-                            </button>
-                        )}
-                    </div>
-                    <button type="submit" className="search-button">
-                        <Search size={20} />
-                        <span className="search-text">Rechercher</span>
-                    </button>
+        <div className="searchbar" ref={wrapperRef}>
+            <form onSubmit={handleSearch} className="searchbar__form">
+                <div className="searchbar__input-wrapper">
+                    <img
+                        className='search-icon'
+                        src={`${CDN_URL}/icons/logo-letter-bg.png`}
+                        alt="adscity-logo"
+                    />
+                    <input
+                        type="text"
+                        value={query}
+                        onChange={handleChange}
+                        onFocus={() => setShowHistory(true)}
+                        placeholder="Rechercher..."
+                        className={error ? 'error' : ''}
+                    />
+                    {query && (
+                        <button type="button" className="clear-btn" onClick={() => setQuery('')}>
+                            <X size={16} />
+                        </button>
+                    )}
                 </div>
+                <button type="submit" disabled={!query.trim() || !!error}>
+                    OK
+                </button>
+            </form>
 
-                {showHistory && searchHistory.length > 0 && (
-                    <div className="search-history-dropdown">
-                        <div className="history-header">
-                            <span className="history-title">Recherches récentes</span>
-                            <button
-                                className="clear-all-button"
-                                onClick={handleClearHistory}
-                            >
-                                Tout effacer
+            {showHistory && history.length > 0 && (
+                <div className="search-history">
+                    <div className="history-header">
+                        <span>Récentes</span>
+                        <button onClick={clearAll}>Tout effacer</button>
+                    </div>
+                    {history.map(item => (
+                        <div key={item} className="history-item">
+                            <span onClick={() => {
+                                setQuery(item);
+                                handleSearch();
+                            }}>
+                                <Clock size={18} />
+                                {item}
+                            </span>
+                            <button onClick={() => removeItem(item)}>
+                                <X size={12} />
                             </button>
                         </div>
-                        <div className="history-list">
-                            {searchHistory.map((item, index) => (
-                                <div
-                                    key={index}
-                                    className="history-item"
-                                    onClick={() => handleHistoryClick(item)}
-                                >
-                                    <div className="history-content">
-                                        <Clock className="history-icon" size={16} />
-                                        <span className="history-text">{item}</span>
-                                    </div>
-                                    <button
-                                        className="clear-item-button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleRemoveHistoryItem(item);
-                                        }}
-                                    >
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </form>
+                    ))}
+                </div>
+            )}
+            {error && <div className="search-error">{error}</div>}
         </div>
     );
-};
+}

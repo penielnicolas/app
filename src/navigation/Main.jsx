@@ -8,7 +8,7 @@ import SearchResults from '../pages/SearchResults';
 import { useAuth } from '../contexts/auth';
 
 export default function Main() {
-    const { currentUser } = useAuth(); 
+    const { currentUser } = useAuth();
     return (
         <Router>
             <Routes>

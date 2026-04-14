@@ -1,0 +1,284 @@
+@import '../../fonts';
+@import '../../mixins';
+@import '../../variables';
+
+
+.profile-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    z-index: 1050;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.profile-modal-content {
+    position: absolute;
+    width: 380px;
+    max-width: calc(100vw - 2rem);
+    background: white;
+    border-radius: 28px;
+    box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    animation: modalFadeIn 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    transition: transform 0.2s;
+
+    @media (max-width: 768px) {
+        width: 90vw;
+        left: 5vw !important;
+        right: auto !important;
+        top: 25% !important;
+    }
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid $gray-100;
+
+    .header-left {
+        .main-logo {
+            height: 28px;
+            width: auto;
+        }
+    }
+
+    .close-button {
+        background: $gray-100;
+        border: none;
+        border-radius: 30px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s;
+
+        &:hover {
+            background: $gray-200;
+        }
+    }
+}
+
+.modal-body {
+    padding: 1.5rem 1.5rem 1rem;
+}
+
+// Section utilisateur connecté
+.user-profile-section {
+    .profile-main {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-info {
+        flex: 1;
+
+        .username {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0 0 0.2rem;
+            color: $gray-800;
+        }
+
+        .email {
+            font-size: 0.85rem;
+            color: $gray-500;
+            margin: 0 0 0.4rem;
+        }
+
+        .profile-meta {
+            display: flex;
+            gap: 1rem;
+
+            .meta-item {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.3rem;
+                font-size: 0.75rem;
+                color: $gray-600;
+            }
+        }
+    }
+}
+
+// Actions rapides
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin: 1rem 0 1.5rem;
+
+    .quick-action {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: $gray-100;
+        border: none;
+        border-radius: 60px;
+        padding: 0.6rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: $gray-700;
+        cursor: pointer;
+        transition: all 0.2s;
+        justify-content: center;
+
+        &:hover {
+            background: darken($gray-100, 4%);
+            transform: translateY(-1px);
+        }
+
+        svg {
+            stroke-width: 1.5;
+        }
+
+        // Supprimer les couleurs spécifiques, uniformiser
+        &.primary,
+        &.secondary,
+        &.success {
+            background: $gray-100;
+            color: $gray-800;
+        }
+    }
+}
+
+// Footer
+.modal-footer {
+    border-top: 1px solid $gray-100;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    .footer-links {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+
+        a {
+            color: $gray-600;
+            text-decoration: none;
+            transition: color 0.2s;
+
+            &:hover {
+                color: $primary;
+            }
+        }
+
+        .separator {
+            color: $gray-300;
+        }
+    }
+
+    .app-version {
+        color: $gray-400;
+    }
+}
+
+// État non connecté
+.empty-state {
+    text-align: center;
+    padding: 1rem 0.5rem;
+
+    .empty-icon {
+        background: $gray-100;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+
+        svg {
+            stroke-width: 1.2;
+            color: $gray-500;
+        }
+    }
+
+    h3 {
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    p {
+        color: $gray-600;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-actions {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+        margin-bottom: 1rem;
+
+        a {
+            text-decoration: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .primary-btn {
+            background: $two;
+            color: $white;
+
+            &:hover {
+                background: darken($two, 8%);
+            }
+        }
+
+        .secondary-btn {
+            background: $gray-100;
+            color: $gray-800;
+
+            &:hover {
+                background: $gray-200;
+            }
+        }
+    }
+
+    .empty-hint {
+        font-size: 0.7rem;
+        color: $gray-500;
+    }
+}
+
+.loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    gap: 0.75rem;
+    color: $gray-500;
+}

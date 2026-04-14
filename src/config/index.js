@@ -1,3 +1,11 @@
+const CDN_URL = process.env.REACT_APP_CDN_URL;
+
+// Détection de patterns suspects
+export const suspicious = [
+    /<script/i, /javascript:/i, /on\w+=/i,
+    /http:\/\/|https:\/\//i, /@\w+\.\w+/i
+];
+
 export const logos = {
     textBlueWithoutBg: require('../assets/icons/blue-no-bg.png'),
     letterWhiteBgBlue: require('../assets/icons/logo-letter-bg.png'),
@@ -7,58 +15,50 @@ export const logos = {
     textWhiteWithoutBg: require('../assets/icons/white-no-bg.png'),
 };
 
+export const appConfigs = {
+    adscity: {
+        name: "AdsCity",
+        url: "https://adscity.net",
+        cdnUrl: `${CDN_URL}/adscity/`,
+        assets: {
+            icons: `${CDN_URL}/adscity/icons/`,
+            images: `${CDN_URL}/adscity/images/`,
+            fonts: `${CDN_URL}/adscity/fonts/`
+        }
+    },
+    market: {
+        name: "Market",
+        url: "https://market.adscity.net",
+        cdnUrl: `${CDN_URL}/market/`,
+        assets: {
+            icons: `${CDN_URL}/market/icons/`,
+            images: `${CDN_URL}/market/images/`,
+            fonts: `${CDN_URL}/market/fonts/`
+        }
+    },
+    realty: { /* ... */ },
+    services: { /* ... */ }
+};
+
 export const apps = [
     {
-        icon: "A",
-        name: "Annonces",
-        url: process.env.REACT_APP_ADS_URL,
+        icon: `${CDN_URL}/icons/market.png`,
+        name: "Market",
+        url: "https://market.adscity.net",
+        keywords: ["market-place", "e-commerce", "trading", "delievering"]
     },
     {
-        icon: "C",
-        name: "Compte",
-        url: process.env.REACT_APP_ACCOUNT_URL,
+        icon: `${CDN_URL}/icons/realty.png`,
+        name: "Realty",
+        url: "https://realty.adscity.net",
+        keywords: ["realty", "real-estate", "rental", "sell", "property", "immobilier"]
     },
     {
-        icon: "R",
-        name: "Recherche",
-        url: process.env.REACT_APP_HOME_URL,
+        icon: `${CDN_URL}/icons/services.png`,
+        name: "Services",
+        url: "https://services.adscity.net",
+        keywords: ["services", "performers", "artists", "artisans"]
     },
-    // {
-    //     icon: "B",
-    //     name: "Beauty",
-    //     url: process.env.REACT_APP_BEAUTY_URL,
-    //     keywords: ["coiffure", "beauté", "salon", "esthétique", "massage", "soin"]
-    // },
-    // {
-    //     icon: "C",
-    //     name: "Chat",
-    //     url: process.env.REACT_APP_CHAT_URL,
-    //     keywords: ["message", "discuter", "contact", "communauté"]
-    // },
-    // {
-    //     icon: "J",
-    //     name: "Jobs",
-    //     url: "https://jobs.adscity.net",
-    //     keywords: ["emploi", "travail", "carrière", "recrutement", "cv"]
-    // },
-    // {
-    //     icon: "L",
-    //     name: "Logis",
-    //     url: "https://logis.adscity.net",
-    //     keywords: ["livraison", "transport", "colis", "déménagement", "logistique"]
-    // },
-    // {
-    //     icon: "P",
-    //     name: "Pharma",
-    //     url: process.env.REACT_APP_PHARMA_URL,
-    //     keywords: ["médicament", "santé", "pharmacie", "ordonnance", "soin"]
-    // },
-    // {
-    //     icon: "Y",
-    //     name: "Yeli",
-    //     url: "https://yeli.adscity.net",
-    //     keywords: ["social", "ami", "profil", "publication", "réseau"]
-    // },
 ];
 
 // Fonction de recherche intelligente

@@ -3,9 +3,6 @@
 @import '../variables';
 
 .header {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
     font-family: $font-family-primary;
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(20px);
@@ -13,8 +10,6 @@
 
     &--home {
         background: linear-gradient(135deg, $two 0%, $four 100%);
-        backdrop-filter: none;
-        border-bottom: none;
 
         // Effet de particules en arrière-plan
         &::before {
@@ -131,94 +126,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 50%;
-            padding: 0.25rem;
+            // border-radius: 50%;
+            // padding: 0.25rem;
 
             &:hover {
-                background: rgba(243, 244, 246, 0.8);
-                border: 1px solid transparent;
+                svg {
+                    color: darken($color: $gray-dark, $amount: 10);
+                }
             }
-        }
-    }
-
-    .profile-modal {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.6);
-        backdrop-filter: blur(8px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 10000;
-        padding: 20px;
-        animation: fadeIn 0.3s ease-out;
-
-        &__content {
-            font-family: $font-family-primary;
-            background: $white;
-            border-radius: 20px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
-            width: 100%;
-            max-width: 800px;
-            max-height: 90vh;
-            display: flex;
-            align-items: center;
-            flex-direction: column;
-            animation: slideUp 0.4s ease-out;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            overflow: hidden;
-        }
-
-        &__header {
-            position: relative;
-            display: flex;
-            align-items: center;
-            flex-direction: column;
-            justify-content: center;
-            padding: 1rem;
-
-            span {
-                color: $gray-dark;
-                margin-top: 1rem;
-                font-size: $font-size-lg;
-                font-weight: $font-weight-medium;
-            }
-
-            .close-btn {
-                position: absolute;
-                top: 15px;
-                right: -25px;
-            }
-        }
-
-        &__divider {
-            width: 90%;
-            height: 1px;
-            background: #ddd;
-        }
-
-        &__links {
-            display: flex;
-            flex-direction: column;
-            margin-bottom: 1rem;
-        }
-
-        &__link {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            text-decoration: none;
-            color: $gray-dark;
-            padding: 0.5rem 1rem;
-
-            span {
-                flex: 1,
-            }
-
-            .link-external {}
         }
     }
 }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { apps } from "../config";
 import SearchBar from "../components/SearchBar";
 import AppsModal from "../components/AppsModal";
+import MobileBannerCarousel from "../components/carousel/MobileBannerCarousel";
 import { useIntelligentSearch } from "../hooks/useIntelligentSearch";
 import { useActivityTracker } from "../hooks/useActivityTracker";
 import '../styles/pages/Home.scss';
@@ -9,9 +10,16 @@ import '../styles/pages/Home.scss';
 export default function Home({ currentUser }) {
     const [isSearchFocused, setIsSearchFocused] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
-    const { query, setQuery, searchResults } = useIntelligentSearch(apps);
+    const { query, setQuery, searchResults, securityWarning } = useIntelligentSearch(apps);
 
     useActivityTracker(currentUser?.id);
+
+    const banners = [
+        require('../imgs/carousel/adscity-auto.png'),
+        require('../imgs/carousel/adscity-jobs-1.png'),
+        require('../imgs/carousel/adscity-immo.png'),
+        require('../imgs/carousel/adscity-jobs.png'),
+    ];
 
     const handleSearchResultClick = (app) => {
         window.open(app.url, '_blank');
@@ -41,11 +49,11 @@ export default function Home({ currentUser }) {
                         />
                     </div>
 
-                    <div className="home__text-content">
+                    {/* <div className="home__text-content">
                         <p className="home__tagline">
                             Une ville numérique où tout se connecte 🌐
                         </p>
-                    </div>
+                    </div> */}
                 </div>
 
                 <div className={`home__search-container ${isSearchFocused ? 'focused' : ''}`}>
@@ -54,11 +62,20 @@ export default function Home({ currentUser }) {
                         setQuery={setQuery}
                         currentUser={currentUser}
                         searchResults={searchResults}
+                        securityWarning={securityWarning}
                         onResultClick={handleSearchResultClick}
                         onFocus={handleSearchFocus}
                         onBlur={handleSearchBlur}
+                        disabled={isOpen}
                     />
                 </div>
+
+                <MobileBannerCarousel
+                    images={banners}
+                    autoPlayInterval={4000}
+                    showControls={false}
+                    showIndicators={false}
+                />
 
                 <AppsModal
                     apps={apps}
